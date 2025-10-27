@@ -1,27 +1,22 @@
-CREATE TABLE users (
-    username VARCHAR(50) NOT NULL PRIMARY KEY,
-    password VARCHAR(500) NOT NULL,
-    enabled BOOLEAN NOT NULL
-);
+create table users(username varchar(50) not null primary key,password varchar(500) not null,enabled boolean not null);
+create table authorities (username varchar(50) not null,authority varchar(50) not null,constraint fk_authorities_users foreign key(username) references users(username));
+create unique index ix_auth_username on authorities (username,authority);
 
-CREATE TABLE authorities (
-    username VARCHAR(50) NOT NULL,
-    authority VARCHAR(50) NOT NULL,
-    CONSTRAINT fk_authorities_users FOREIGN KEY(username) REFERENCES users(username)
-);
-
-CREATE UNIQUE INDEX ix_auth_username ON authorities (username, authority);
-
--- User 1: Plain text password (noop)
-INSERT INTO users (username, password, enabled)
-VALUES ('user', '{noop}EazyBytes@12345', 1);
-
-INSERT INTO authorities (username, authority)
-VALUES ('user', 'READ');
+INSERT IGNORE INTO `users` VALUES ('user', '{noop}EazyBytes@12345', '1');
+INSERT IGNORE INTO `authorities` VALUES ('user', 'read');
 
 -- User 2: BCrypt encoded password (EazyBytes@54321)
-INSERT INTO users (username, password, enabled)
-VALUES ('admin', '{bcrypt}$2a$10$QDjP2mL.7bq8h3WqjKcLLe8KepNVRX6cEKm1B9tZSKhD93nOelzTi', 1);
+INSERT IGNORE INTO `users` VALUES ('admin', '{bcrypt}$2a$12$88.f6upbBvy0okEa7OfHFuorV29qeK.sVbB9VQ6J6dWM1bW6Qef8m', '1');
+INSERT IGNORE INTO `authorities` VALUES ('admin', 'admin');
 
-INSERT INTO authorities (username, authority)
-VALUES ('admin', 'ADMIN');
+CREATE TABLE `customer` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `email` varchar(45) NOT NULL,
+  `pwd` varchar(200) NOT NULL,
+  `role` varchar(45) NOT NULL,
+  PRIMARY KEY (`id`)
+);
+
+-- User 2: BCrypt encoded password (EazyBytes@54321)
+INSERT  INTO `customer` (`email`, `pwd`, `role`) VALUES ('happy@example.com', '{noop}EazyBytes@12345', 'read');
+INSERT  INTO `customer` (`email`, `pwd`, `role`) VALUES ('admin@example.com', '{bcrypt}$2a$12$88.f6upbBvy0okEa7OfHFuorV29qeK.sVbB9VQ6J6dWM1bW6Qef8m', 'admin');
